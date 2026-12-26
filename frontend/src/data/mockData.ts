@@ -2,7 +2,7 @@ import type { MenuOption, MockClient } from "../types";
 
 export const MOCK_CLIENTS: MockClient[] = [
   {
-    rut: "76.123.456-7",
+    rut: "21.535.925-5",
     razonSocial: "Comercial Los Andes SpA",
     segmento: "Pyme",
   },
@@ -20,45 +20,114 @@ export const MOCK_CLIENTS: MockClient[] = [
 
 export const MOCK_MENU_OPTIONS: MenuOption[] = [
   {
-    id: "opt-1",
-    label: "Solicitudes",
-    module: "Créditos",
-    path: "Créditos > Evaluación > Solicitudes",
-    description: "Revisión y seguimiento de solicitudes de crédito comercial.",
+    id: "tc-persona",
+    label: "Tarjetas de Crédito (persona)",
+    module: "Tarjetas de Crédito",
+    subOptions: [
+      {
+        id: "tc-ver",
+        label: "Ver Tarjetas",
+        actionType: "consulta",
+        description:
+          "Consulta de estados de cuenta nacional e internacional, saldo, cupo disponible, cupo de avance, bloqueos y días de mora.",
+      },
+      {
+        id: "tc-mantencion",
+        label: "Mantención",
+        actionType: "mantencion",
+        description:
+          "Gestión y mantención operativa de la tarjeta, incluyendo bloqueo temporal o definitivo.",
+      },
+      {
+        id: "tc-reemision",
+        label: "Reemisión",
+        actionType: "reemision",
+        description:
+          "Solicitud de reemisión o reemplazo del plástico por extravío, robo o deterioro.",
+      },
+    ],
   },
   {
-    id: "opt-2",
-    label: "Solicitudes",
-    module: "Productos",
-    path: "Productos > Cuentas > Solicitudes",
-    description: "Apertura y modificación de cuentas corrientes o vista.",
+    id: "cuenta-corriente",
+    label: "Cuenta Corriente",
+    module: "Cuenta Corriente",
+    subOptions: [
+      {
+        id: "cc-ver-tarjetas",
+        label: "Ver Tarjetas",
+        actionType: "consulta",
+        description:
+          "Consulta de las tarjetas asociadas a la Cuenta Corriente.",
+      },
+      {
+        id: "cc-cartolas",
+        label: "Cartolas",
+        actionType: "consulta",
+        description: "Consulta de cartolas de la Cuenta Corriente.",
+      },
+      {
+        id: "cc-mantencion",
+        label: "Mantención",
+        actionType: "mantencion",
+        description: "Gestión de mantención de la Cuenta Corriente.",
+      },
+      {
+        id: "cc-reemision",
+        label: "Reemisión",
+        actionType: "reemision",
+        description:
+          "Solicitud de reemisión de tarjetas de la Cuenta Corriente.",
+      },
+    ],
   },
   {
-    id: "opt-3",
-    label: "Solicitudes",
-    module: "Atención Cliente",
-    path: "Postventa > Requerimientos > Solicitudes",
-    description: "Tickets internos, reclamos y requerimientos operativos.",
+    id: "cuenta-rut",
+    label: "Cuenta RUT",
+    module: "Cuenta RUT",
+    subOptions: [
+      {
+        id: "rut-ver-tarjetas",
+        label: "Ver Tarjetas",
+        actionType: "consulta",
+        description: "Consulta de las tarjetas asociadas a la Cuenta RUT.",
+      },
+      {
+        id: "rut-cartolas",
+        label: "Cartolas",
+        actionType: "consulta",
+        description: "Consulta de cartolas de la Cuenta RUT.",
+      },
+      {
+        id: "rut-mantencion",
+        label: "Mantención",
+        actionType: "mantencion",
+        description: "Gestión de mantención de la Cuenta RUT.",
+      },
+      {
+        id: "rut-reemision",
+        label: "Reemisión",
+        actionType: "reemision",
+        description: "Solicitud de reemisión de tarjetas de la Cuenta RUT.",
+      },
+    ],
   },
   {
-    id: "opt-4",
-    label: "Documentos",
-    module: "Carpeta Tributaria",
-    path: "Clientes > Antecedentes > Documentos",
-    description: "F29, balances y documentación legal de la empresa.",
-  },
-  {
-    id: "opt-5",
-    label: "Documentos",
-    module: "Garantías",
-    path: "Riesgo > Garantías > Documentos",
-    description: "Pagarés, avales y escrituras asociadas a operaciones.",
-  },
-  {
-    id: "opt-6",
-    label: "Resumen Ejecutivo",
-    module: "Dashboard",
-    path: "Inicio > Resumen Ejecutivo",
-    description: "Vista general del estado financiero del cliente.",
+    id: "atencion-seguros",
+    label: "Atención Seguros",
+    module: "Atención Seguros",
+    subOptions: [
+      {
+        id: "seguros-denuncio-siniestro",
+        label: "Denuncio Siniestro",
+        actionType: "consulta",
+        description: "Gestión del denuncio de un siniestro de seguros.",
+      },
+      {
+        id: "seguros-consultar-estado-siniestro",
+        label: "Consultar Estado Siniestro",
+        actionType: "consulta",
+        description: "Consulta del estado de un siniestro de seguros.",
+      },
+    ],
   },
 ];

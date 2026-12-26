@@ -113,7 +113,7 @@ export function Navbar({ onSearchRut, activeRut, onClear }: NavbarProps) {
             }}
           >
             <Search size={16} />
-            Buscar
+            Buscar cliente
           </button>
         </form>
 

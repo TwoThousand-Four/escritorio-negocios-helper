@@ -1,9 +1,17 @@
+export type MenuActionType = "consulta" | "mantencion" | "reemision";
+
+export interface MenuSubOption {
+  id: string;
+  label: string;
+  actionType: MenuActionType;
+  description: string;
+}
+
 export interface MenuOption {
   id: string;
   label: string;
   module: string;
-  path: string;
-  description: string;
+  subOptions: MenuSubOption[];
 }
 
 export interface MockClient {

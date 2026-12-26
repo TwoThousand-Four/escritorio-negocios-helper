@@ -1,54 +1,42 @@
 import {
-  AlertTriangle,
   Building2,
-  CheckCircle2,
-  FolderTree,
-  LayoutDashboard,
+  ChevronDown,
+  ChevronRight,
+  CreditCard,
+  Eye,
+  RefreshCw,
+  ShieldCheck,
+  Wrench,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Navbar } from "./components/layout/Navbar";
 import { MOCK_CLIENTS, MOCK_MENU_OPTIONS } from "./data/mockData";
-import type { MenuOption } from "./types";
+import type { MenuSubOption } from "./types";
 
 export default function App() {
   const [activeRut, setActiveRut] = useState<string | null>(null);
-  const [menuQuery, setMenuQuery] = useState("");
-  const [selectedModule, setSelectedModule] = useState<string>("Todos");
+  const [expandedMenuId, setExpandedMenuId] = useState<string>("tc-persona");
+  const [selectedSubOption, setSelectedSubOption] = useState<MenuSubOption>(
+    MOCK_MENU_OPTIONS[0].subOptions[0]
+  );
 
   const activeClient = useMemo(
     () => MOCK_CLIENTS.find((c) => c.rut === activeRut) ?? null,
     [activeRut]
   );
+  const selectedMenu = MOCK_MENU_OPTIONS.find((menu) =>
+    menu.subOptions.some((sub) => sub.id === selectedSubOption.id)
+  );
 
-  const modules = useMemo(() => {
-    const unique = Array.from(new Set(MOCK_MENU_OPTIONS.map((o) => o.module)));
-    return ["Todos", ...unique];
-  }, []);
+  const toggleMenu = (menuId: string) => {
+    setExpandedMenuId((prev) => (prev === menuId ? "" : menuId));
+  };
 
-  const labelCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const opt of MOCK_MENU_OPTIONS) {
-      counts[opt.label] = (counts[opt.label] || 0) + 1;
-    }
-    return counts;
-  }, []);
-
-  const filteredOptions = useMemo(() => {
-    const q = menuQuery.trim().toLowerCase();
-    return MOCK_MENU_OPTIONS.filter((opt) => {
-      const matchesModule =
-        selectedModule === "Todos" || opt.module === selectedModule;
-      const matchesQuery =
-        !q ||
-        opt.label.toLowerCase().includes(q) ||
-        opt.module.toLowerCase().includes(q) ||
-        opt.path.toLowerCase().includes(q);
-      return matchesModule && matchesQuery;
-    });
-  }, [menuQuery, selectedModule]);
-
-  const isHomonym = (opt: MenuOption) => (labelCounts[opt.label] || 0) > 1;
-  const homonymTotal = MOCK_MENU_OPTIONS.filter(isHomonym).length;
+  const getSubOptionIcon = (actionType: MenuSubOption["actionType"]) => {
+    if (actionType === "consulta") return <Eye size={15} />;
+    if (actionType === "mantencion") return <Wrench size={15} />;
+    return <RefreshCw size={15} />;
+  };
 
   return (
     <div
@@ -69,13 +57,13 @@ export default function App() {
       <div style={{ display: "flex", flex: 1 }}>
         <aside
           style={{
-            width: "230px",
+            width: "260px",
             backgroundColor: "#003DA5",
             color: "#FFFFFF",
             padding: "1.25rem 0.75rem",
             display: "flex",
             flexDirection: "column",
-            gap: "0.35rem",
+            gap: "0.4rem",
           }}
         >
           <div
@@ -88,34 +76,103 @@ export default function App() {
               fontWeight: 700,
             }}
           >
-            Módulos E.N.
+            Menú E.N.
           </div>
 
-          {modules.map((mod) => {
-            const active = selectedModule === mod;
+          {MOCK_MENU_OPTIONS.map((menu) => {
+            const isExpanded = expandedMenuId === menu.id;
             return (
-              <button
-                key={mod}
-                type="button"
-                onClick={() => setSelectedModule(mod)}
+              <div
+                key={menu.id}
                 style={{
-                  textAlign: "left",
-                  backgroundColor: active ? "#FF6600" : "transparent",
-                  color: "#FFFFFF",
-                  border: "none",
-                  borderRadius: "6px",
-                  padding: "0.55rem 0.75rem",
-                  cursor: "pointer",
-                  fontSize: "0.88rem",
-                  fontWeight: active ? 700 : 500,
                   display: "flex",
-                  alignItems: "center",
-                  gap: "0.5rem",
+                  flexDirection: "column",
+                  gap: "0.25rem",
                 }}
               >
-                <LayoutDashboard size={15} />
-                {mod}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => toggleMenu(menu.id)}
+                  style={{
+                    width: "100%",
+                    textAlign: "left",
+                    backgroundColor: "rgba(255,255,255,0.12)",
+                    color: "#FFFFFF",
+                    border: "none",
+                    borderRadius: "6px",
+                    padding: "0.65rem 0.75rem",
+                    cursor: "pointer",
+                    fontSize: "0.8rem",
+                    fontWeight: 700,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "0.5rem",
+                  }}
+                >
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "0.5rem",
+                    }}
+                  >
+                    {menu.id === "atencion-seguros" ? (
+                      <ShieldCheck size={16} />
+                    ) : (
+                      <CreditCard size={16} />
+                    )}
+                    {menu.label}
+                  </span>
+                  {isExpanded ? (
+                    <ChevronDown size={16} />
+                  ) : (
+                    <ChevronRight size={16} />
+                  )}
+                </button>
+
+                {isExpanded && (
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "0.2rem",
+                      paddingLeft: "0.75rem",
+                      marginTop: "0.15rem",
+                    }}
+                  >
+                    {menu.subOptions.map((sub) => {
+                      const isActive = selectedSubOption.id === sub.id;
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => setSelectedSubOption(sub)}
+                          style={{
+                            textAlign: "left",
+                            backgroundColor: isActive
+                              ? "#FF6600"
+                              : "transparent",
+                            color: "#FFFFFF",
+                            border: "none",
+                            borderRadius: "6px",
+                            padding: "0.5rem 0.75rem",
+                            cursor: "pointer",
+                            fontSize: "0.75rem",
+                            fontWeight: isActive ? 700 : 500,
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "0.5rem",
+                          }}
+                        >
+                          {getSubOptionIcon(sub.actionType)}
+                          {sub.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             );
           })}
         </aside>
@@ -124,7 +181,7 @@ export default function App() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
               gap: "1rem",
               marginBottom: "1.25rem",
             }}
@@ -145,45 +202,17 @@ export default function App() {
                   fontWeight: 600,
                 }}
               >
-                Total Opciones de Menú
+                Módulo Activo
               </div>
               <div
                 style={{
-                  fontSize: "1.6rem",
+                  fontSize: "1.1rem",
                   fontWeight: 800,
                   color: "#003DA5",
+                  marginTop: "0.25rem",
                 }}
               >
-                {MOCK_MENU_OPTIONS.length}
-              </div>
-            </div>
-
-            <div
-              style={{
-                backgroundColor: "#FFFFFF",
-                borderRadius: "8px",
-                padding: "1rem",
-                borderTop: "3px solid #E30613",
-                boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
-              }}
-            >
-              <div
-                style={{
-                  fontSize: "0.78rem",
-                  color: "#64748B",
-                  fontWeight: 600,
-                }}
-              >
-                Alertas de Homónimos
-              </div>
-              <div
-                style={{
-                  fontSize: "1.6rem",
-                  fontWeight: 800,
-                  color: "#E30613",
-                }}
-              >
-                {homonymTotal}
+                {selectedMenu?.label}
               </div>
             </div>
 
@@ -228,145 +257,36 @@ export default function App() {
             style={{
               backgroundColor: "#FFFFFF",
               borderRadius: "10px",
-              padding: "1.25rem",
+              padding: "1.5rem",
               boxShadow: "0 1px 4px rgba(0,0,0,0.07)",
               border: "1px solid #E2E8F0",
+              borderLeft: `4px solid ${
+                selectedSubOption.actionType === "mantencion"
+                  ? "#E30613"
+                  : selectedSubOption.actionType === "reemision"
+                    ? "#FF6600"
+                    : "#003DA5"
+              }`,
             }}
           >
             <div
               style={{
                 display: "flex",
-                justifyContent: "space-between",
                 alignItems: "center",
-                gap: "1rem",
-                flexWrap: "wrap",
-                marginBottom: "1rem",
+                gap: "0.5rem",
+                color: "#003DA5",
+                marginBottom: "0.5rem",
               }}
             >
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: "1.15rem",
-                  color: "#003DA5",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.5rem",
-                }}
-              >
-                <FolderTree size={20} color="#FF6600" />
-                Mapa de Menús y Detección de Homónimos
+              {getSubOptionIcon(selectedSubOption.actionType)}
+              <h2 style={{ margin: 0, fontSize: "1.2rem" }}>
+                {selectedSubOption.label}
               </h2>
-
-              <input
-                type="text"
-                value={menuQuery}
-                onChange={(e) => setMenuQuery(e.target.value)}
-                placeholder="Filtrar por nombre o ruta..."
-                style={{
-                  padding: "0.45rem 0.8rem",
-                  borderRadius: "6px",
-                  border: "1px solid #CBD5E1",
-                  minWidth: "240px",
-                  outline: "none",
-                }}
-              />
             </div>
 
-            <div style={{ display: "grid", gap: "0.75rem" }}>
-              {filteredOptions.map((opt) => {
-                const conflict = isHomonym(opt);
-                return (
-                  <div
-                    key={opt.id}
-                    style={{
-                      border: `1px solid ${conflict ? "#FCA5A5" : "#E2E8F0"}`,
-                      borderLeft: `4px solid ${conflict ? "#E30613" : "#003DA5"}`,
-                      backgroundColor: conflict ? "#FEF2F2" : "#F8FAFC",
-                      borderRadius: "6px",
-                      padding: "0.85rem 1rem",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        gap: "0.5rem",
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <div style={{ fontWeight: 700, color: "#0F172A" }}>
-                        {opt.label}{" "}
-                        <span
-                          style={{
-                            fontWeight: 500,
-                            color: "#003DA5",
-                            fontSize: "0.88rem",
-                          }}
-                        >
-                          ({opt.module})
-                        </span>
-                      </div>
-
-                      {conflict ? (
-                        <span
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "0.3rem",
-                            backgroundColor: "#E30613",
-                            color: "#FFFFFF",
-                            fontSize: "0.72rem",
-                            fontWeight: 700,
-                            padding: "0.2rem 0.55rem",
-                            borderRadius: "999px",
-                          }}
-                        >
-                          <AlertTriangle size={13} />
-                          Homónimo ({labelCounts[opt.label]} coincidencias)
-                        </span>
-                      ) : (
-                        <span
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "0.3rem",
-                            backgroundColor: "#DBEAFE",
-                            color: "#003DA5",
-                            fontSize: "0.72rem",
-                            fontWeight: 700,
-                            padding: "0.2rem 0.55rem",
-                            borderRadius: "999px",
-                          }}
-                        >
-                          <CheckCircle2 size={13} />
-                          Único
-                        </span>
-                      )}
-                    </div>
-
-                    <div
-                      style={{
-                        fontSize: "0.82rem",
-                        color: "#475569",
-                        marginTop: "0.3rem",
-                      }}
-                    >
-                      Ruta: <code>{opt.path}</code>
-                    </div>
-                    <div
-                      style={{
-                        fontSize: "0.88rem",
-                        color: "#334155",
-                        marginTop: "0.25rem",
-                      }}
-                    >
-                      {opt.description}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <p style={{ margin: 0, color: "#475569", fontSize: "0.95rem" }}>
+              {selectedSubOption.description}
+            </p>
           </section>
         </main>
       </div>
