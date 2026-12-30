@@ -17,5 +17,7 @@ export interface MenuOption {
 export interface MockClient {
   rut: string;
   razonSocial: string;
+  direccion: string;
   segmento: string;
+  productos: string[];
 }
