@@ -1,4 +1,5 @@
 ## Escritorio de Negocios (E.N.)
+TYPESCRIPT + VITE
 
 Propuesta de modernización para el **Escritorio de Negocios (E.N.) de BancoEstado**, enfocada en reorganizar y depurar la navegación del sistema original. El trabajo parte de la estructura de opciones presentada para eliminar redundancias, separar productos que corresponden a dominios distintos y ofrecer una experiencia de consulta más clara.
 
